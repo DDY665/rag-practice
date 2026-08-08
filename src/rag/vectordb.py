@@ -1,43 +1,48 @@
-import faiss
-import numpy as np
+from src.parser import extract_text
+from src.chunker import chunk_documents
+from src.embedding import generate_embeddings
+from src.vectordb import VectorDB
+from src.pipeline import ask
 
-from src.models import EmbeddedChunk
 
+def main():
 
-class VectorDB:
+    # 1. Load document
+    pages = extract_text(
+        "documents/Resume(altius).pdf"
+    )
 
-    def __init__(self, dimension: int = 384):
-        self.index = faiss.IndexFlatL2(dimension)
-        self.chunks: list[EmbeddedChunk] = []
+    # 2. Chunk document
+    chunks = chunk_documents(
+        pages=pages,
+        chunk_size=300,
+        overlap=50
+    )
 
-    def add(self, chunk: EmbeddedChunk):
+    # 3. Generate embeddings
+    embedded_chunks = generate_embeddings(chunks)
 
-        vector = np.array([chunk.embedding], dtype=np.float32)
+    # 4. Store embeddings in FAISS
+    db = VectorDB()
+    db.add_all(embedded_chunks)
 
-        self.index.add(vector)
-        self.chunks.append(chunk)
+    # 5. Ask questions
+    while True:
 
-    def add_all(self, chunks: list[EmbeddedChunk]):
+        query = input("\nAsk a question (or type 'exit'): ")
 
-        vectors = np.array(
-            [chunk.embedding for chunk in chunks],
-            dtype=np.float32
+        if query.lower() == "exit":
+            break
+
+        answer = ask(
+            query=query,
+            db=db,
+            k=3
         )
 
-        self.index.add(vectors)
-        self.chunks.extend(chunks)
+        print("\nAnswer:")
+        print(answer)
 
-    def search(self, query_embedding: list[float], k: int = 3):
 
-        query = np.array([query_embedding], dtype=np.float32)
-
-        distances, indices = self.index.search(query, k)
-
-        results = []
-
-        for idx in indices[0]:
-
-            if idx != -1:
-                results.append(self.chunks[idx])
-
-        return results
+if __name__ == "__main__":
+    main()
