@@ -13,3 +13,6 @@ tqdm
 
 faiss-cpu
 
+groq
+
+python-dotenv
