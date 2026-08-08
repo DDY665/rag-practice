@@ -1,7 +1,12 @@
-from src.models import Page, Chunk
+from src.rag.models import Page, Chunk
 
 
-def chunk_documents(pages: list[Page],chunk_size: int,overlap: int) -> list[Chunk]:
+def chunk_documents(
+    pages: list[Page],
+    chunk_size: int,
+    overlap: int
+) -> list[Chunk]:
+
     chunks = []
     chunk_id = 1
 

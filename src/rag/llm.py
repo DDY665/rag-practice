@@ -1,45 +1,54 @@
 import os
 
-from groq import Groq
 from dotenv import load_dotenv
+from groq import Groq
+
 
 load_dotenv()
 
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
-def generate_answers(query:str, context: str) -> str:
-    System_Prompt=f"""
-    Answer the user's question using only the provided context.
-    Context:
-    {context}
-    
-    Question:
-    {query}
-    
-    Also structure the response in the following way
-    Question:
-    Answer:
-     
-    If the answer cannot be found in the context, say:
-    "I don't have enough information in the provided document."
-    """
-    
+client = Groq(
+    api_key=os.getenv("GROQ_API_KEY")
+)
+
+
+def generate_answer(
+    query: str,
+    context: str
+) -> str:
+
+    prompt = f"""
+You are a question-answering assistant.
+
+Answer the user's question using ONLY the provided context.
+
+If the answer cannot be found in the context, say:
+"I don't have enough information in the provided document."
+
+Do not use outside knowledge.
+Do not make up information.
+
+Context:
+{context}
+
+Question:
+{query}
+"""
+
     response = client.chat.completions.create(
         model="llama-3.3-70b-versatile",
         messages=[
             {
-                "role":"user",
-                "content":System_Prompt
+                "role": "user",
+                "content": prompt
             }
         ],
         temperature=0
     )
-    
-    return response.choices[0].message.context
 
-"""
-Actual raw response
-{
+    return response.choices[0].message.content
+  
+"""{
   "id": "chatcmpl-...",
   "object": "chat.completion",
   "created": 1730241104,
@@ -63,5 +72,4 @@ Actual raw response
     "completion_tokens": 50,
     "total_tokens": 150
   }
-}
-"""
+} """
